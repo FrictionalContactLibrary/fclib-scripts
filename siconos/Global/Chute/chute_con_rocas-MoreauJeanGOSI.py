@@ -6,7 +6,7 @@ FCLIB dump done in C++ by GlobalFrictionContact.setProblemDump), from the sicono
 version (examples/mechanics/GranularMaterial). params.py is no longer used.
 
   python chute_con_rocas-MoreauJeanGOSI.py [--test] [--consistent-restitution]
-         [--dump-itermax N] [--dump-probability P] [--steps N]
+         [--dump-itermax N] [--dump-probability P] [--steps N] [--layers N] [--h H]
 """
 
 import argparse
@@ -31,6 +31,8 @@ parser.add_argument(
 parser.add_argument("--dump-itermax", type=int, default=10)
 parser.add_argument("--dump-probability", type=float, default=0.05)
 parser.add_argument("--steps", type=int, default=None, help="number of time steps")
+parser.add_argument("--layers", type=int, default=None, help="number of layers of rocks")
+parser.add_argument("--h", type=float, default=None, help="time step")
 parser.add_argument("--output", default="./Chute", help="prefix of the output directory")
 args = parser.parse_args()
 
@@ -54,6 +56,10 @@ else:
     step, hstep = 1000000, 1e-4
 if args.steps is not None:
     step = args.steps
+if args.layers is not None:
+    n_layer = args.layers
+if args.h is not None:
+    hstep = args.h
 
 solver_id = sn.solver_ids.SICONOS_GLOBAL_FRICTION_3D_ADMM
 options = sn.SolverOptions(solver_id)
