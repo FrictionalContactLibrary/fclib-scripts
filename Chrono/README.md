@@ -67,6 +67,11 @@ with the same picture taken at its own time step.
 | TrackShoes | `demo_MBS_collision_trimesh` | 210 | 1-578 | 30 | 1 |
 | FEA_Stack | `demo_FEA_contacts_NSC` | 5694 | 115-1524 | 30 | 0 |
 | FEA_Tire | `demo_FEA_contacts_NSC` | 10644 | 32-824 | 30 | 0 |
+| FEA_Stack_Large | `demo_FEA_contacts_NSC`, 30 beams in 6 layers of 5 | 18798 | 2507-4261 | 7 | 0 |
+
+FEA_Stack_Large (scene `fea_stack_large`, `NFILES=8 ./generate.sh fea_stack_large`) is a
+separate set of a few large problems ([picture](Global/FEA_Stack_Large/FEA_Stack_Large.png));
+the first file, with a single contact, was removed.
 
 Each problem's `description` field gives the full scene parameters (sizes, densities, mu, h,
 time step number); `generation.log` in each `<Scene>_0/` repeats them.
@@ -142,9 +147,10 @@ fea_tire.
 | TrackShoes | 0 | 2 | 7808 |
 | FEA_Stack | 30 (max 5.5e-5) | 0 | 630 |
 | FEA_Tire | 14 (max 1.2e-5) | 0 | 8933 |
+| FEA_Stack_Large | 7 (max 1.5e-5) | 0 | 6967 |
 
 Notes:
-- The stored errors above 1e-5 (Cluster, FEA_Stack, FEA_Tire) come from solves that NSGS reported
+- The stored errors above 1e-5 (Cluster, FEA_Stack, FEA_Tire, FEA_Stack_Large) come from solves that NSGS reported
   as converged (info = 0) with its own error measure; the global error recomputed from the file
   with `gfc3d_compute_error` is larger (up to 5.5e-5 for FEA_Stack). These solves were not passed
   to the NSN_AC fallback.

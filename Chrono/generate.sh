@@ -17,7 +17,8 @@ SCENES_BIN=$(bin demo_SICONOS_fclib_scenes); CHECK_BIN=$(bin demo_SICONOS_fclib_
 
 name_of() {  # scene of the demo -> collection name
     case $1 in wall) echo Wall;; jenga) echo Jenga;; stack) echo Stack;; emitter) echo Emitter;;
-        cluster) echo Cluster;; trimesh) echo TrackShoes;; fea_stack) echo FEA_Stack;; fea_tire) echo FEA_Tire;; esac
+        cluster) echo Cluster;; trimesh) echo TrackShoes;; fea_stack) echo FEA_Stack;; fea_tire) echo FEA_Tire;;
+        fea_stack_large) echo FEA_Stack_Large;; fea_tire_fine) echo FEA_Tire_Fine;; esac
 }
 SCENES=${*:-wall jenga stack emitter cluster trimesh fea_stack fea_tire}
 mkdir -p "$OUT"
