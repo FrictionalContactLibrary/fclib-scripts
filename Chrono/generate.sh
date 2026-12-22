@@ -24,7 +24,7 @@ mkdir -p "$OUT"
 for s in $SCENES; do
     echo "== $s"
     (cd "$OUT" && "$SCENES_BIN" $s "$OUT" $NFILES $SOLVER $TOL $MAXIT 1 > "$OUT/$s.log" 2>&1)
-    (cd "$OUT/$s/fclib" && "$CHECK_BIN" -s 605 -t $TOL -n $MAXIT *.hdf5 > "$OUT/$s/check.log" 2>&1)
+    (cd "$OUT/$s/fclib" && "$CHECK_BIN" -s 605 -t $TOL -n $MAXIT *.hdf5 > "$OUT/$s/check.log" 2>&1) || true  # non-zero when a file is flagged
     "$PYTHON" -I -W ignore "$HERE/tools/render_png.py" "$OUT/$s"
     "$PYTHON" -I "$HERE/tools/collect_results.py" "$OUT/$s" $(name_of $s) "$HERE/Global"
     tail -1 "$OUT/$s/check.log"

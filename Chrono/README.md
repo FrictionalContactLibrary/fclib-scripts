@@ -26,14 +26,14 @@ The unknowns are the global velocity `v` and the local impulses `r = l`.
 
 | Collection | Origin (Chrono demo) | ndof | contacts | problems | without solution |
 |---|---|---|---|---|---|
-| Wall | `demo_MBS_bricks`: wall of 150 bricks hit by a heavy ball | 906 | 1468-1665 | 30 | 0 |
-| Jenga | `demo_MBS_bricks`: tower of 24 beams pushed by a ball | 150 | 173-190 | 30 | 0 |
+| Wall | `demo_MBS_bricks`: wall of 150 bricks hit by a heavy ball | 906 | 1463-1665 | 30 | 0 |
+| Jenga | `demo_MBS_bricks`: tower of 24 beams pushed by a ball | 150 | 172-190 | 30 | 0 |
 | Stack | `demo_MBS_convergence`: stack of 15 cubes, top one 100x heavier, heavy sphere aside | 96 | 60-61 | 30 | 0 |
-| Emitter | `demo_MBS_emitter`: random boxes poured on a floor | 24-210 | 3-179 | 30 | 0 |
-| Cluster | `demo_MBS_emit_cluster`: 200 convex hulls in mutual gravitational attraction, no floor | 732-1206 | 1-1171 | 30 | 0 |
-| TrackShoes | `demo_MBS_collision_trimesh`: 15 track shoes (triangle meshes) and 20 spheres on a floor | 210 | 3-448 | 30 | 1 |
-| FEA_Stack | `demo_FEA_contacts_NSC`: 9 tetrahedral beams and an ANCF cable on a floor | 5694 | 1-1461 | 30 | 0 |
-| FEA_Tire | `demo_FEA_contacts_NSC`: tetrahedral tractor tire dropped on a floor | - | - | in progress | - |
+| Emitter | `demo_MBS_emitter`: random boxes poured on a floor | 42-444 | 4-422 | 30 | 0 |
+| Cluster | `demo_MBS_emit_cluster`: 200 convex hulls in mutual gravitational attraction, no floor | 852-1206 | 1-1181 | 30 | 0 |
+| TrackShoes | `demo_MBS_collision_trimesh`: 15 track shoes (triangle meshes) and 20 spheres on a floor | 210 | 1-578 | 30 | 1 |
+| FEA_Stack | `demo_FEA_contacts_NSC`: 9 tetrahedral beams and an ANCF cable on a floor | 5694 | 115-1524 | 30 | 0 |
+| FEA_Tire | `demo_FEA_contacts_NSC`: tetrahedral tractor tire dropped on a floor | 10644 | 32-824 | 30 | 0 |
 
 Each problem's `description` field gives the full scene parameters (sizes, densities, mu, h,
 time step number); `generation.log` in each `<Scene>_0/` repeats them.
@@ -89,19 +89,22 @@ fea_tire.
 
 | Collection | stored error > 1e-5 | NSGS from zero does not converge | mean NSGS iterations |
 |---|---|---|---|
-| Wall | 0 | 0 | 2725 |
-| Jenga | 0 | 0 | 2290 |
-| Stack | 0 | 10 | 9499 |
-| Emitter | 0 | 0 | 5325 |
-| Cluster | 8 (max 1.1e-5) | 0 | 7170 |
-| TrackShoes | 0 | 3 | 8745 |
-| FEA_Stack | 6 (max 1.7e-5) | 0 | 7179 |
+| Wall | 0 | 0 | 2757 |
+| Jenga | 0 | 0 | 2255 |
+| Stack | 0 | 7 | 9511 |
+| Emitter | 0 | 0 | 4984 |
+| Cluster | 8 (max 1.04e-5) | 7 | 7816 |
+| TrackShoes | 0 | 2 | 7808 |
+| FEA_Stack | 30 (max 5.5e-5) | 0 | 630 |
+| FEA_Tire | 14 (max 1.2e-5) | 0 | 8933 |
 
 Notes:
-- The few stored errors slightly above 1e-5 (Cluster, FEA_Stack) were accepted during the run
-  with the error measured by the solver; the global error recomputed from the file is slightly
-  larger.
-- Stack and TrackShoes are hard for NSGS from a zero initial guess (badly conditioned mass ratio,
+- The stored errors above 1e-5 (Cluster, FEA_Stack, FEA_Tire) come from solves that NSGS reported
+  as converged (info = 0) with its own error measure; the global error recomputed from the file
+  with `gfc3d_compute_error` is larger (up to 5.5e-5 for FEA_Stack). These solves were not passed
+  to the NSN_AC fallback.
+- The mean NSGS iterations count the solves that hit the 10000 limit.
+- Stack, Cluster and TrackShoes are hard for NSGS from a zero initial guess (badly conditioned mass ratio,
   many redundant contacts). With several contact points per face, the reactions are not unique:
   two accepted solutions may differ.
 - Emitter, Cluster and TrackShoes are run without the explicit gyroscopic term, as in the original
