@@ -1,14 +1,75 @@
 # Chrono collection (global formulation)
 
-FCLIB problems generated with [Project Chrono](https://projectchrono.org) (NSC, i.e. nonsmooth
-contact dynamics, Euler implicit linearized time stepping), whose friction-contact problem at each
-step is passed to the Siconos `gfc3d` solvers through a new Chrono solver class `ChSolverSiconos`.
-Each problem is written before it is solved, and the Siconos solution is stored in the file when
-the solve converged.
+240 frictional contact problems in the **global** formulation (FCLIB `globalFrictionContactProblem`),
+taken from simulations with [Project Chrono](https://projectchrono.org) of rigid bodies, granular
+packings, triangle meshes and finite element solids. Each problem comes with the solution computed
+by Siconos.
+
+Chrono runs its NSC (nonsmooth contact) dynamics with linearized implicit Euler time stepping. At
+each step, the new solver class `ChSolverSiconos` sends the friction-contact problem to the Siconos
+`gfc3d` solvers. Each problem is written to an FCLIB file before it is solved, and the Siconos
+solution is stored in the file when the solve converged.
 
 The scenes come from the Chrono demos, run without their Irrlicht window and restricted to what
 `ChSolverSiconos` supports for now: frictional contacts only (no joints, no rolling friction, no
 contact compliance).
+
+## Gallery
+
+Bodies are colored by their speed and FE meshes by their node speed. The small dots are the contact
+points, colored by log10 of the contact force. Each problem `Chrono_<Scene>-...-<step>.hdf5` comes
+with the same picture taken at its own time step.
+
+<table>
+<tr>
+<td width="50%"><a href="Global/Wall/Wall.png"><img src="Global/Wall/Wall.png" alt="Wall"></a></td>
+<td width="50%"><a href="Global/Jenga/Jenga.png"><img src="Global/Jenga/Jenga.png" alt="Jenga"></a></td>
+</tr>
+<tr>
+<td><b>Wall</b>: 150 bricks in 10 staggered rows hit by a heavy ball at 16 m/s.<br>906 dofs, 1463-1665 contacts.</td>
+<td><b>Jenga</b>: tower of 24 beams in 12 crossed layers pushed by a ball.<br>150 dofs, 172-190 contacts.</td>
+</tr>
+<tr>
+<td><a href="Global/Stack/Stack.png"><img src="Global/Stack/Stack.png" alt="Stack"></a></td>
+<td><a href="Global/Emitter/Emitter.png"><img src="Global/Emitter/Emitter.png" alt="Emitter"></a></td>
+</tr>
+<tr>
+<td><b>Stack</b>: 15 cubes, the top one 100 times heavier, and a very dense sphere dropped beside them. Badly conditioned.<br>96 dofs, 60-61 contacts.</td>
+<td><b>Emitter</b>: up to 200 random boxes poured onto a floor. The problem grows with the pile.<br>42-444 dofs, 4-422 contacts.</td>
+</tr>
+<tr>
+<td><a href="Global/Cluster/Cluster.png"><img src="Global/Cluster/Cluster.png" alt="Cluster"></a></td>
+<td><a href="Global/TrackShoes/TrackShoes.png"><img src="Global/TrackShoes/TrackShoes.png" alt="TrackShoes"></a></td>
+</tr>
+<tr>
+<td><b>Cluster</b>: 200 random convex hulls and a sphere attracting each other by gravitation, with no floor and no fixed body.<br>852-1206 dofs, 1-1181 contacts.</td>
+<td><b>TrackShoes</b>: 15 bulldozer track shoes (triangle meshes) and 20 spheres falling onto a floor.<br>210 dofs, 1-578 contacts.</td>
+</tr>
+<tr>
+<td><a href="Global/FEA_Stack/FEA_Stack.png"><img src="Global/FEA_Stack/FEA_Stack.png" alt="FEA_Stack"></a></td>
+<td><a href="Global/FEA_Tire/FEA_Tire.png"><img src="Global/FEA_Tire/FEA_Tire.png" alt="FEA_Tire"></a></td>
+</tr>
+<tr>
+<td><b>FEA_Stack</b>: 9 deformable tetrahedral beams and an ANCF cable on a rigid floor.<br>5694 dofs, 115-1524 contacts.</td>
+<td><b>FEA_Tire</b>: a tractor tire meshed with corotational tetrahedra, dropped onto a rigid floor.<br>10644 dofs, 32-824 contacts.</td>
+</tr>
+</table>
+
+## Scenes
+
+| Collection | Chrono demo | ndof | contacts | problems | without solution |
+|---|---|---|---|---|---|
+| Wall | `demo_MBS_bricks` | 906 | 1463-1665 | 30 | 0 |
+| Jenga | `demo_MBS_bricks` | 150 | 172-190 | 30 | 0 |
+| Stack | `demo_MBS_convergence` | 96 | 60-61 | 30 | 0 |
+| Emitter | `demo_MBS_emitter` | 42-444 | 4-422 | 30 | 0 |
+| Cluster | `demo_MBS_emit_cluster` | 852-1206 | 1-1181 | 30 | 0 |
+| TrackShoes | `demo_MBS_collision_trimesh` | 210 | 1-578 | 30 | 1 |
+| FEA_Stack | `demo_FEA_contacts_NSC` | 5694 | 115-1524 | 30 | 0 |
+| FEA_Tire | `demo_FEA_contacts_NSC` | 10644 | 32-824 | 30 | 0 |
+
+Each problem's `description` field gives the full scene parameters (sizes, densities, mu, h,
+time step number); `generation.log` in each `<Scene>_0/` repeats them.
 
 ## Mapping Chrono -> FCLIB global problem
 
@@ -21,22 +82,6 @@ for each contact. The FCLIB global problem is
     mu = friction coefficient of the contact.
 
 The unknowns are the global velocity `v` and the local impulses `r = l`.
-
-## Scenes
-
-| Collection | Origin (Chrono demo) | ndof | contacts | problems | without solution |
-|---|---|---|---|---|---|
-| Wall | `demo_MBS_bricks`: wall of 150 bricks hit by a heavy ball | 906 | 1463-1665 | 30 | 0 |
-| Jenga | `demo_MBS_bricks`: tower of 24 beams pushed by a ball | 150 | 172-190 | 30 | 0 |
-| Stack | `demo_MBS_convergence`: stack of 15 cubes, top one 100x heavier, heavy sphere aside | 96 | 60-61 | 30 | 0 |
-| Emitter | `demo_MBS_emitter`: random boxes poured on a floor | 42-444 | 4-422 | 30 | 0 |
-| Cluster | `demo_MBS_emit_cluster`: 200 convex hulls in mutual gravitational attraction, no floor | 852-1206 | 1-1181 | 30 | 0 |
-| TrackShoes | `demo_MBS_collision_trimesh`: 15 track shoes (triangle meshes) and 20 spheres on a floor | 210 | 1-578 | 30 | 1 |
-| FEA_Stack | `demo_FEA_contacts_NSC`: 9 tetrahedral beams and an ANCF cable on a floor | 5694 | 115-1524 | 30 | 0 |
-| FEA_Tire | `demo_FEA_contacts_NSC`: tetrahedral tractor tire dropped on a floor | 10644 | 32-824 | 30 | 0 |
-
-Each problem's `description` field gives the full scene parameters (sizes, densities, mu, h,
-time step number); `generation.log` in each `<Scene>_0/` repeats them.
 
 ## Files
 
