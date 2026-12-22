@@ -68,10 +68,13 @@ with the same picture taken at its own time step.
 | FEA_Stack | `demo_FEA_contacts_NSC` | 5694 | 115-1524 | 30 | 0 |
 | FEA_Tire | `demo_FEA_contacts_NSC` | 10644 | 32-824 | 30 | 0 |
 | FEA_Stack_Large | `demo_FEA_contacts_NSC`, 30 beams in 6 layers of 5 | 18798 | 2507-4261 | 7 | 0 |
+| FEA_Tire_Fine | `demo_FEA_contacts_NSC`, fine tire mesh (`tractor_wheel_fine.INP`) | 27330 | 42-1484 | 8 | 0 |
 
-FEA_Stack_Large (scene `fea_stack_large`, `NFILES=8 ./generate.sh fea_stack_large`) is a
-separate set of a few large problems ([picture](Global/FEA_Stack_Large/FEA_Stack_Large.png));
-the first file, with a single contact, was removed.
+FEA_Stack_Large (scene `fea_stack_large`, `NFILES=8 ./generate.sh fea_stack_large`) and
+FEA_Tire_Fine (scene `fea_tire_fine`, `./generate.sh fea_tire_fine`) are separate sets of a few
+large problems ([picture](Global/FEA_Stack_Large/FEA_Stack_Large.png),
+[picture](Global/FEA_Tire_Fine/FEA_Tire_Fine.png)), about 16 MB per FEA_Tire_Fine file.
+The first FEA_Stack_Large file, with a single contact, was removed.
 
 Each problem's `description` field gives the full scene parameters (sizes, densities, mu, h,
 time step number); `generation.log` in each `<Scene>_0/` repeats them.
@@ -148,9 +151,10 @@ fea_tire.
 | FEA_Stack | 30 (max 5.5e-5) | 0 | 630 |
 | FEA_Tire | 14 (max 1.2e-5) | 0 | 8933 |
 | FEA_Stack_Large | 7 (max 1.5e-5) | 0 | 6967 |
+| FEA_Tire_Fine | 5 (max 1.2e-5) | 0 | 8317 |
 
 Notes:
-- The stored errors above 1e-5 (Cluster, FEA_Stack, FEA_Tire, FEA_Stack_Large) come from solves that NSGS reported
+- The stored errors above 1e-5 (Cluster, FEA_Stack, FEA_Tire, FEA_Stack_Large, FEA_Tire_Fine) come from solves that NSGS reported
   as converged (info = 0) with its own error measure; the global error recomputed from the file
   with `gfc3d_compute_error` is larger (up to 5.5e-5 for FEA_Stack). These solves were not passed
   to the NSN_AC fallback.
